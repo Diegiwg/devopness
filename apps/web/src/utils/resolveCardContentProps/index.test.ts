@@ -82,7 +82,7 @@ describe('resolveCardContentProps', () => {
 
     expect(result.userCanAddResource).toBe(false)
     expect(result.userPermissionsErrorMessage).toBe(
-      'You do not have permission to perform this action.'
+      'You do not have the Application Create permission to run this operation.'
     )
   })
 

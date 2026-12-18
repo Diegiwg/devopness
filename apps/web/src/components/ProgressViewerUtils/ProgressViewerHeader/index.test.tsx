@@ -9,8 +9,8 @@ jest.mock('src/hooks/useUserPermissions', () => ({
     isUserAllowedTo: () => false,
     isLoading: false,
   }),
-  getMissingPermissionMessage: (permission: string) =>
-    `Requires ${permission}.`,
+  getMissingPermissionMessage: () =>
+    'You do not have the Server Run Command permission to run this operation.',
 }))
 
 const action = {
@@ -44,7 +44,6 @@ describe('ProgressViewerHeader', () => {
       />
     )
 
-    expect(screen.getByText('Requires server:run_command.')).toBeInTheDocument()
     expect(screen.getByText('Retry').closest('button')).toBeDisabled()
   })
 })

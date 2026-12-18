@@ -17,6 +17,7 @@ import {
   getMissingPermissionMessage,
   useUserPermissions,
 } from 'src/hooks/useUserPermissions'
+import { StatusBanner } from 'src/components/Banners/StatusBanner/StatusBanner'
 import { useRunCommandServer } from 'src/services/hooks/server'
 import { isDefined } from 'src/utils/typeGuards'
 
@@ -72,6 +73,22 @@ function RunCommandForm({
   const permissionError = isPermissionMissing
     ? getMissingPermissionMessage(permission)
     : undefined
+
+  // A URL typed by hand must not expose a form the user cannot submit.
+  if (isPermissionMissing) {
+    return (
+      <StatusBanner
+        tone="error"
+        icon="error"
+        title="Permission required"
+        description={permissionError}
+        primaryAction={{
+          label: 'Go back',
+          onClick: () => navigate({ to: resourceDetailsUrl as never }),
+        }}
+      />
+    )
+  }
 
   const onSubmit: SubmitHandler<RunCommandFormData> = (data) => {
     setError(null)

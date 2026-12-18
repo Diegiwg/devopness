@@ -299,7 +299,10 @@ function ProgressViewerHeader({
                   '—'
                 )}
               </div>
-              <Tooltip title={retryPermissionError ?? ''}>
+              <Tooltip
+                title={retryPermissionError ?? ''}
+                enableTouch={Boolean(retryPermissionError)}
+              >
                 <Button
                   onClick={retryAction}
                   typeSize="medium"
@@ -311,17 +314,6 @@ function ProgressViewerHeader({
                   Retry
                 </Button>
               </Tooltip>
-              {retryPermissionError && (
-                <span
-                  style={{
-                    color: getColor('gray.600'),
-                    fontSize: '11px',
-                    maxWidth: '220px',
-                  }}
-                >
-                  {retryPermissionError}
-                </span>
-              )}
             </div>
           )}
         </TopicContent>

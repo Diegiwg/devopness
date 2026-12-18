@@ -9,8 +9,8 @@ jest.mock('src/hooks/useUserPermissions', () => ({
     isUserAllowedTo: () => false,
     isLoading: false,
   }),
-  getMissingPermissionMessage: (permission: string) =>
-    `Requires ${permission}.`,
+  getMissingPermissionMessage: () =>
+    'You do not have the Server Run Command permission to run this operation.',
 }))
 
 describe('RunCommandForm', () => {
@@ -47,9 +47,11 @@ describe('RunCommandForm', () => {
       />
     )
 
-    expect(screen.getByText('Requires server:run_command.')).toBeInTheDocument()
+    expect(screen.getByText('Permission required')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /^run command$/i })
-    ).toBeDisabled()
+      screen.getByText(
+        'You do not have the Server Run Command permission to run this operation.'
+      )
+    ).toBeInTheDocument()
   })
 })

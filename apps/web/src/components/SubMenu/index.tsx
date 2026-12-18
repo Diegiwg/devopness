@@ -179,6 +179,7 @@ function GenericSubmenuButton({
   return (
     <Tooltip
       title={errors?.message ?? ''}
+      enableTouch={isDefined(errors)}
       style={{
         width: isMobile ? '100%' : 'auto',
         display: isMobile ? 'flex' : '',
@@ -221,18 +222,6 @@ function GenericSubmenuButton({
             {label}
           </Button>
         </ConditionalWrapper>
-        {isMobile && errors && (
-          <span
-            style={{
-              color: getColor('gray.600'),
-              display: 'block',
-              fontSize: '11px',
-              marginTop: '4px',
-            }}
-          >
-            {errors.message}
-          </span>
-        )}
       </WrapperDiv>
     </Tooltip>
   )

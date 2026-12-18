@@ -1,4 +1,5 @@
 import type { CardContentProps, ResourceItemData } from '@devopness/ui-react'
+import { getMissingPermissionMessage } from 'src/hooks/useUserPermissions'
 import { joinPaths } from 'src/utils/joinPaths'
 
 type ResolveCardContentPropsParams = {
@@ -63,7 +64,7 @@ const resolveCardContentProps = ({
     userCanAddResource =
       isLoadingPermissions || isUserAllowedTo(`${resourceType}:create`)
     userPermissionsErrorMessage = !userCanAddResource
-      ? 'You do not have permission to perform this action.'
+      ? getMissingPermissionMessage(`${resourceType}:create`)
       : undefined
   }
 

@@ -28,6 +28,7 @@ import {
 import { useResource } from 'src/hooks/useResource'
 import type { Operation } from 'src/hooks/useUserPermissions'
 import { BannerNotFoundContent as BannerNotFound } from 'src/components/Banners/BannerNotFound'
+import { StatusBanner } from 'src/components/Banners/StatusBanner/StatusBanner'
 import { usePipelinesByResource } from 'src/services/hooks/pipelinesByResource'
 import { useRepositoryByApplication } from 'src/services/hooks/repositoryByApplication'
 import { useResourceActions } from 'src/services/hooks/resourceActions'
@@ -454,6 +455,19 @@ function RunPipelineForm({
     ? getMissingPermissionMessage(permission)
     : undefined
 
+  // A URL typed by hand must not expose a form the user cannot submit.
+  if (isPermissionMissing) {
+    return (
+      <StatusBanner
+        tone="error"
+        icon="error"
+        title="Permission required"
+        description={permissionError}
+        primaryAction={{ label: 'Go back', onClick: onFormCancel }}
+      />
+    )
+  }
+
   return (
     <Container shouldRemoveTopMargin>
       <FormProvider<RunPipelineFormData> {...useFormMethods}>
@@ -468,8 +482,8 @@ function RunPipelineForm({
           onSubmit={onFormSubmit}
           onCancel={onFormCancel}
           submitting={isSubmitting}
-          disabledConfirm={isPermissionMissing || isLoadingPermissions}
-          error={permissionError ? { message: permissionError } : errorData}
+          disabledConfirm={isLoadingPermissions}
+          error={errorData}
           confirmButton={{
             backgroundColor: '',
             value: operationHumanReadableLabel,
