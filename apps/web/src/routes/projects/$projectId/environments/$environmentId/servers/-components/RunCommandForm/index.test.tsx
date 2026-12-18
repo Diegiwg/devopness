@@ -13,10 +13,14 @@ describe('RunCommandForm', () => {
       />
     )
 
-    expect(screen.getByLabelText('Command')).toBeInTheDocument()
-    expect(screen.getByLabelText('Reason (optional)')).toBeInTheDocument()
+    expect(screen.getByText('Command')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('df -h')).toBeInTheDocument()
+    expect(screen.getByText('Reason (optional)')).toBeInTheDocument()
     expect(
-      screen.getByText(/Runs non-interactively as the devopness user/)
+      screen.getByPlaceholderText('Checking disk space before the release')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByLabelText(/Runs non-interactively as the devopness user/)
     ).toBeInTheDocument()
   })
 })
