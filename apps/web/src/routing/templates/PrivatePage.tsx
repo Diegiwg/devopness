@@ -19,7 +19,7 @@ import SidebarBrandToggle from 'src/components/AppSidebar/SidebarBrandToggle'
 import { useHelpCenter } from 'src/components/HelpCenter'
 import { NotificationsPopover } from 'src/components/Notifications/NotificationsPopover'
 import Submenu from 'src/components/SubMenu'
-import { IGNORED_OPERATIONS_ACTIONS_MENU } from 'src/constants/action'
+import { getActionMenuOperations, getPrimaryAction } from 'src/constants/action'
 import {
   formatResourceTypePluralToHumanReadable,
   organizationOwnerOnlyResourceTypes,
@@ -284,10 +284,16 @@ function PrivatePageContent({ children }: PropsWithChildren) {
   /**
    * List with all supported resource type operations
    */
-  const supportedOperations =
-    staticResourceTypeData?.supported_operations.filter(
-      ({ operation }) => !IGNORED_OPERATIONS_ACTIONS_MENU.includes(operation)
-    ) ?? []
+  const allSupportedOperations =
+    staticResourceTypeData?.supported_operations ?? []
+  const primaryOperation = getPrimaryAction(resourceTypePlural)
+  const primaryOperationData = allSupportedOperations.find(
+    ({ operation }) => operation === primaryOperation
+  )
+  const menuOperations = getActionMenuOperations(
+    allSupportedOperations,
+    resourceTypePlural
+  )
 
   const handleToggleHelpCenter = () => {
     if (!isOpened) open()
@@ -388,27 +394,21 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                 navigateCrumbs={submenuNavigateCrumbs}
                 navigateButtons={currentBreadcrumb.meta.submenuButtons}
                 primaryAction={{
-                  enable: isDefined(submenuButtons.deploy) ? true : undefined,
-                  errors:
-                    submenuButtons.deploy === false
-                      ? {
-                          message: `This ${lastSegmentResourceTypeHumanReadable} cannot be deployed`,
-                        }
-                      : undefined,
-                  ...(resourceTypePlural === 'servers' &&
-                  supportedOperations.some(
-                    ({ operation }) => operation === 'run_command'
-                  )
+                  enable: isDefined(primaryOperationData) ? true : undefined,
+                  ...(primaryOperationData
                     ? {
-                        label: 'run command',
-                        operation: 'run-command',
+                        label:
+                          primaryOperationData.operation_human_readable ??
+                          primaryOperation?.replaceAll('_', '-') ??
+                          'deploy',
+                        operation: primaryOperation?.replaceAll('_', '-'),
                       }
                     : {}),
                 }}
                 actions={{
                   enable: isDefined(submenuButtons.actions),
                   operations: isDefined(resourceId)
-                    ? supportedOperations.map(
+                    ? menuOperations.map(
                         ({ operation, operation_human_readable: label }) => {
                           const isRunCommand =
                             resourceTypePlural === 'servers' &&

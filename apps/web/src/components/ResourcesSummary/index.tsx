@@ -19,7 +19,7 @@ import type {
   NavigateCallbackProps,
   ResourceSummaryTableProps,
 } from 'src/components/ResourceSummaryTable/types'
-import { IGNORED_OPERATIONS_ACTIONS_MENU } from 'src/constants/action'
+import { getActionMenuOperations } from 'src/constants/action'
 import {
   DevopnessResourceTypePlural,
   formatResourceTypePluralToHumanReadable,
@@ -400,12 +400,10 @@ function DataFetchingResourcesSummary(props: ResourcesSummaryProps) {
    *
    * Allows deploy to be shown in ACTIONS dropdown in resource list pages
    */
-  const supportedOperations =
-    staticResourceTypeData?.supported_operations.filter(
-      ({ operation }) =>
-        !IGNORED_OPERATIONS_ACTIONS_MENU.includes(operation) ||
-        operation === 'deploy'
-    ) ?? []
+  const supportedOperations = getActionMenuOperations(
+    staticResourceTypeData?.supported_operations ?? [],
+    resourceType
+  )
 
   const resourceOperations = supportedOperations.map(
     ({ operation, operation_human_readable: label }) => ({
