@@ -158,8 +158,8 @@ function EnvironmentResources() {
                 url: {
                   target: '_self',
                   to: cardBasePath,
+                  disabled: !canViewResource,
                 },
-                disabled: !canViewResource,
                 tooltip: canViewResource
                   ? undefined
                   : getMissingPermissionMessage(`${resource_type}:read`),
