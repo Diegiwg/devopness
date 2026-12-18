@@ -34,7 +34,7 @@
   "dependencies": {
     "@clerk/clerk-react": "^5.61.3",
     "@devopness/sdk-js": "3.6.11",
-    "@devopness/ui-react": "https://raw.githubusercontent.com/diegiwg/devopness/feat/DVN-18705-run-command/apps/web/devopness-ui-react-2.213.7.tgz",
+    "@devopness/ui-react": "https://raw.githubusercontent.com/diegiwg/devopness/feat/DVN-18705-run-command/apps/web/devopness-ui-react-2.213.7.tgz?v=2",
     "@melloware/react-logviewer": "~6.6.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
