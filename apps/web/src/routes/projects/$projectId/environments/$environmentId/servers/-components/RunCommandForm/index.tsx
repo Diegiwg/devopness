@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SdkExceptions } from '@devopness/sdk-js'
 import {
   Container,
+  FormText,
   Input,
   Label,
   MultiStepForm,
@@ -58,6 +59,11 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
       validateFields: ['command'],
       component: (
         <>
+          <FormText
+            title="Run a command on this server"
+            subTitle="The command runs non-interactively as the devopness user. Its output is saved in the action log."
+          />
+
           <Label
             value="Command"
             helpValue={`Runs non-interactively as the devopness user. Use non-interactive flags; for interactive work, connect over SSH.`}
@@ -78,8 +84,8 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
           />
 
           <Label
-            value="Reason (optional)"
-            helpValue="Recorded on the Action so the team can see why this command was run."
+            value="Comment (Optional)"
+            helpValue="Optional comment to explain why this command is being triggered."
           />
           <Input
             key="trigger_comment"

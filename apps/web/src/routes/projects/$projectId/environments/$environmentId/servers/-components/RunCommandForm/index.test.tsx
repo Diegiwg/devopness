@@ -15,7 +15,8 @@ describe('RunCommandForm', () => {
 
     expect(screen.getByText('Command')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('df -h')).toBeInTheDocument()
-    expect(screen.getByText('Reason (optional)')).toBeInTheDocument()
+    expect(screen.getByText('Run a command on this server')).toBeInTheDocument()
+    expect(screen.getByText('Comment (Optional)')).toBeInTheDocument()
     expect(
       screen.getByPlaceholderText('Checking disk space before the release')
     ).toBeInTheDocument()
