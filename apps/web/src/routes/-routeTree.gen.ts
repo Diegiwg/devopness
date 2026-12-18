@@ -157,7 +157,6 @@ import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdActio
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRouteImport } from './projects/$projectId/environments/$environmentId/servers/$serverId/connect/index'
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRouteImport } from './projects/$projectId/environments/$environmentId/servers/$serverId/edit/index'
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRouteImport } from './projects/$projectId/environments/$environmentId/servers/$serverId/remove/index'
-import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRouteImport } from './projects/$projectId/environments/$environmentId/servers/$serverId/run-command/index'
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRouteImport } from './projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/index'
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRouteImport } from './projects/$projectId/environments/$environmentId/services/$serviceId/actions/index'
 import { Route as ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRouteImport } from './projects/$projectId/environments/$environmentId/services/$serviceId/remove/index'
@@ -1225,14 +1224,6 @@ const ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute 
       getParentRoute: () => rootRouteImport,
     } as any,
   )
-const ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute =
-  ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRouteImport.update(
-    {
-      id: '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/',
-      path: '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/',
-      getParentRoute: () => rootRouteImport,
-    } as any,
-  )
 const ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute =
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRouteImport.update(
     {
@@ -1815,7 +1806,6 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/environments/$environmentId/servers/$serverId/connect/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/edit/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/remove/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute
-  '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/actions/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/remove/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRoute
@@ -2020,7 +2010,6 @@ export interface FileRoutesByTo {
   '/projects/$projectId/environments/$environmentId/servers/$serverId/connect': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/edit': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/remove': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute
-  '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/actions': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/remove': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRoute
@@ -2226,7 +2215,6 @@ export interface FileRoutesById {
   '/projects/$projectId/environments/$environmentId/servers/$serverId/connect/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/edit/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute
   '/projects/$projectId/environments/$environmentId/servers/$serverId/remove/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute
-  '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/actions/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute
   '/projects/$projectId/environments/$environmentId/services/$serviceId/remove/': typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRoute
@@ -2433,7 +2421,6 @@ export interface FileRouteTypes {
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/connect/'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/edit/'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/remove/'
-    | '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/actions/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/remove/'
@@ -2638,7 +2625,6 @@ export interface FileRouteTypes {
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/connect'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/edit'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/remove'
-    | '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/actions'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/remove'
@@ -2843,7 +2829,6 @@ export interface FileRouteTypes {
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/connect/'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/edit/'
     | '/projects/$projectId/environments/$environmentId/servers/$serverId/remove/'
-    | '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/actions/'
     | '/projects/$projectId/environments/$environmentId/services/$serviceId/remove/'
@@ -3049,7 +3034,6 @@ export interface RootRouteChildren {
   ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdConnectIndexRoute
   ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute
   ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute
-  ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdRemoveIndexRoute
@@ -4144,13 +4128,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/': {
-      id: '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/'
-      path: '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command'
-      fullPath: '/projects/$projectId/environments/$environmentId/servers/$serverId/run-command/'
-      preLoaderRoute: typeof ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/': {
       id: '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName/'
       path: '/projects/$projectId/environments/$environmentId/services/$serviceId/$operationName'
@@ -4805,8 +4782,6 @@ const rootRouteChildren: RootRouteChildren = {
     ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdEditIndexRoute,
   ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute:
     ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRemoveIndexRoute,
-  ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute:
-    ProjectsProjectIdEnvironmentsEnvironmentIdServersServerIdRunCommandIndexRoute,
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute:
     ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdOperationNameIndexRoute,
   ProjectsProjectIdEnvironmentsEnvironmentIdServicesServiceIdActionsIndexRoute:
