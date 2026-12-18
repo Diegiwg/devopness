@@ -401,7 +401,7 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                   )
                     ? {
                         label: 'run command',
-                        url: `/projects/${projectId}/environments/${environmentId}/servers/${resourceId}/run-command`,
+                        operation: 'run-command',
                       }
                     : {}),
                 }}
