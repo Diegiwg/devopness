@@ -1,5 +1,4 @@
 import { useMemo, useRef } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
 import { TabTableWrapper } from '@components/Resources/Details/styled'
 import { CardContent, CardList, Tabs } from '@devopness/ui-react'
 import type { CardListProps } from '@devopness/ui-react'
@@ -32,24 +31,6 @@ import { resolveCardContentProps } from 'src/utils/resolveCardContentProps'
 import { isDefined } from 'src/utils/typeGuards'
 
 import { CredentialsSummary } from './CredentialsSummary'
-
-// Card footers have no disabled prop, so render a non-navigating affordance.
-function DisabledFooterLink({
-  children,
-  style,
-}: {
-  children?: ReactNode
-  style?: CSSProperties
-}) {
-  return (
-    <span
-      aria-disabled="true"
-      style={{ ...style, cursor: 'not-allowed' }}
-    >
-      {children}
-    </span>
-  )
-}
 
 function EnvironmentResources() {
   const { tabAnchor, setTabAnchor } = useTabAnchor('resources')
@@ -178,16 +159,10 @@ function EnvironmentResources() {
                   target: '_self',
                   to: cardBasePath,
                 },
-                linkAs: canViewResource ? Link : DisabledFooterLink,
+                disabled: !canViewResource,
                 tooltip: canViewResource
                   ? undefined
-                  : {
-                      title: getMissingPermissionMessage(
-                        `${resource_type}:read`
-                      ),
-                      enableTouch: true,
-                      style: { cursor: 'not-allowed' },
-                    },
+                  : getMissingPermissionMessage(`${resource_type}:read`),
               },
             ],
             addUrl: {

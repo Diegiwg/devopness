@@ -42,7 +42,9 @@ type CardFooterItem = {
   /**
    * URL to navigate to when footer item is clicked
    */
-  url?: NavigationLinkProps['to'] | Omit<NavigationLinkProps, 'style'>
+  url?:
+    | NavigationLinkProps['to']
+    | (Omit<NavigationLinkProps, 'style'> & { disabled?: boolean })
   /**
    * NavigationLink component override used for in-site navigation
    */
@@ -276,32 +278,13 @@ const Card = ({ children, ...props }: CardProps) => (
         $showBorder={!!children}
         className={props.footer.length === 1 ? 'only-child' : undefined}
       >
-        {props.footer.map((footer, index) => (
-          <Tooltip
-            key={`footer-${String(index)}`}
-            {...(typeof footer.tooltip === 'object'
-              ? footer.tooltip
-              : undefined)}
-            title={
-              typeof footer.tooltip === 'object'
-                ? footer.tooltip.title
-                : footer.tooltip
-            }
-          >
-            <NavigationLink
-              as={footer.linkAs}
-              target={footer.linkAs ? '_self' : undefined}
-              hideExternalUrlIcon
-              hideUnderline
-              style={{
-                alignItems: 'center',
-                display: 'flex',
-                gap: '0.5rem',
-                marginRight: 'auto',
-              }}
-              {...(typeof footer.url === 'object' ? footer.url : undefined)}
-              to={typeof footer.url === 'object' ? footer.url.to : footer.url}
-            >
+        {props.footer.map((footer, index) => {
+          const footerUrl =
+            typeof footer.url === 'object' ? footer.url : undefined
+          const isDisabled = footerUrl?.disabled === true
+          const { disabled: _disabled, ...navigationProps } = footerUrl ?? {}
+          const content = (
+            <>
               {typeof footer.icon === 'object' && (
                 <Icon
                   {...footer.icon}
@@ -317,6 +300,8 @@ const Card = ({ children, ...props }: CardProps) => (
               <Button
                 buttonType="borderless"
                 noPadding
+                disabled={isDisabled}
+                style={isDisabled ? { cursor: 'not-allowed' } : undefined}
               >
                 {typeof footer.label === 'object' && (
                   <StyledFooterLabel {...footer.label}>
@@ -327,9 +312,58 @@ const Card = ({ children, ...props }: CardProps) => (
                   <StyledFooterLabel>{footer.label}</StyledFooterLabel>
                 )}
               </Button>
-            </NavigationLink>
-          </Tooltip>
-        ))}
+            </>
+          )
+
+          return (
+            <Tooltip
+              key={`footer-${String(index)}`}
+              {...(typeof footer.tooltip === 'object'
+                ? footer.tooltip
+                : undefined)}
+              enableTouch={isDisabled}
+              title={
+                typeof footer.tooltip === 'object'
+                  ? footer.tooltip.title
+                  : footer.tooltip
+              }
+            >
+              {isDisabled ? (
+                <span
+                  aria-disabled="true"
+                  style={{
+                    alignItems: 'center',
+                    cursor: 'not-allowed',
+                    display: 'flex',
+                    gap: '0.5rem',
+                    marginRight: 'auto',
+                  }}
+                >
+                  {content}
+                </span>
+              ) : (
+                <NavigationLink
+                  as={footer.linkAs}
+                  target={footer.linkAs ? '_self' : undefined}
+                  hideExternalUrlIcon
+                  hideUnderline
+                  style={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: '0.5rem',
+                    marginRight: 'auto',
+                  }}
+                  {...navigationProps}
+                  to={
+                    typeof footer.url === 'object' ? footer.url.to : footer.url
+                  }
+                >
+                  {content}
+                </NavigationLink>
+              )}
+            </Tooltip>
+          )
+        })}
       </StyledFooter>
     )}
   </StyledContainer>
