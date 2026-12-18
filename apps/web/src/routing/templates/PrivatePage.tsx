@@ -307,12 +307,17 @@ function PrivatePageContent({ children }: PropsWithChildren) {
   const allSupportedOperations =
     staticResourceTypeData?.supported_operations ?? []
   const primaryOperation = getPrimaryAction(resourceTypePlural)
-  const primaryOperationData = allSupportedOperations.find(
-    ({ operation }) => operation === primaryOperation
-  )
+  const primaryOperationData = isDefined(resourceId)
+    ? allSupportedOperations.find(
+        ({ operation }) => operation === primaryOperation
+      )
+    : undefined
+  // Detail pages have a primary button, so the dropdown must not repeat it.
+  // List pages have no primary button and offer every supported operation.
   const menuOperations = getActionMenuOperations(
     allSupportedOperations,
-    resourceTypePlural
+    resourceTypePlural,
+    { excludePrimary: isDefined(resourceId) }
   )
 
   const handleToggleHelpCenter = () => {

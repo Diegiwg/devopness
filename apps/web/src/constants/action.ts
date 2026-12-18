@@ -64,9 +64,12 @@ function getPrimaryAction(
 
 function getActionMenuOperations<T extends { operation?: string | null }>(
   supportedOperations: T[],
-  resourceTypePlural: string | undefined
+  resourceTypePlural: string | undefined,
+  { excludePrimary = false }: { excludePrimary?: boolean } = {}
 ): T[] {
-  const primaryAction = getPrimaryAction(resourceTypePlural)
+  const primaryAction = excludePrimary
+    ? getPrimaryAction(resourceTypePlural)
+    : undefined
 
   return supportedOperations.filter(({ operation }) => {
     if (!operation || operation === primaryAction) return false
