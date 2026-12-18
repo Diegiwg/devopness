@@ -1,8 +1,10 @@
 import { useMemo, useRef } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { TabTableWrapper } from '@components/Resources/Details/styled'
 import { CardContent, CardList, Tabs } from '@devopness/ui-react'
 import type { CardListProps } from '@devopness/ui-react'
 import { Link, useParams } from '@tanstack/react-router'
+import { StatusBanner } from 'src/components/Banners/StatusBanner/StatusBanner'
 import { CustomDevopnessLink } from 'src/components/NavigationLink/styled'
 import { TeamMembershipsSummary } from 'src/components/Teams/TeamMembershipsSummary'
 import type {
@@ -19,13 +21,35 @@ import useBreadcrumbState from 'src/hooks/breadcrumb/useBreadcrumbState'
 import { useNotifications } from 'src/hooks/notification'
 import { useResourceList } from 'src/hooks/useResourceList'
 import { useTabAnchor } from 'src/hooks/useTabAnchor'
-import { useUserPermissions } from 'src/hooks/useUserPermissions'
+import {
+  getMissingPermissionMessage,
+  getMissingViewPermissionMessage,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import { useEnvironment } from 'src/services/hooks/environments'
 import { joinPaths } from 'src/utils/joinPaths'
 import { resolveCardContentProps } from 'src/utils/resolveCardContentProps'
 import { isDefined } from 'src/utils/typeGuards'
 
 import { CredentialsSummary } from './CredentialsSummary'
+
+// Card footers have no disabled prop, so render a non-navigating affordance.
+function DisabledFooterLink({
+  children,
+  style,
+}: {
+  children?: ReactNode
+  style?: CSSProperties
+}) {
+  return (
+    <span
+      aria-disabled="true"
+      style={{ ...style, cursor: 'not-allowed' }}
+    >
+      {children}
+    </span>
+  )
+}
 
 function EnvironmentResources() {
   const { tabAnchor, setTabAnchor } = useTabAnchor('resources')
@@ -34,6 +58,12 @@ function EnvironmentResources() {
   })
   const { isLoading: isLoadingPermissions, isUserAllowedTo } =
     useUserPermissions({ environmentId })
+
+  // Treat loading as allowed so cached views don't flash disabled tabs.
+  const canViewCredentials =
+    isLoadingPermissions || isUserAllowedTo('credential:read')
+  const canViewTeams = isLoadingPermissions || isUserAllowedTo('team:read')
+
   const { notifyWarning } = useNotifications()
   const shouldNotify = useRef(true)
   const {
@@ -112,6 +142,8 @@ function EnvironmentResources() {
             pathToProjectEnvironment,
             resourceTypePluralTyped,
           ])
+          const canViewResource =
+            isLoadingPermissions || isUserAllowedTo(`${resource_type}:read`)
 
           return {
             backgroundColor:
@@ -146,7 +178,16 @@ function EnvironmentResources() {
                   target: '_self',
                   to: cardBasePath,
                 },
-                linkAs: Link,
+                linkAs: canViewResource ? Link : DisabledFooterLink,
+                tooltip: canViewResource
+                  ? undefined
+                  : {
+                      title: getMissingPermissionMessage(
+                        `${resource_type}:read`
+                      ),
+                      enableTouch: true,
+                      style: { cursor: 'not-allowed' },
+                    },
               },
             ],
             addUrl: {
@@ -155,7 +196,9 @@ function EnvironmentResources() {
               disabled:
                 !isLoadingPermissions &&
                 !isUserAllowedTo(`${resource_type}:create`),
-              disabledTooltip: `You don't have permission to create ${resource_type_human_readable}`,
+              disabledTooltip: getMissingPermissionMessage(
+                `${resource_type}:create`
+              ),
               tooltip: `Add ${resource_type_human_readable}`,
               as: Link,
             },
@@ -197,6 +240,8 @@ function EnvironmentResources() {
     {
       tabId: 'credentials',
       label: 'Credentials',
+      isDisabled: !canViewCredentials,
+      tooltip: getMissingViewPermissionMessage('credential:read'),
       component: (
         <TabTableWrapper>
           <CredentialsSummary
@@ -209,6 +254,8 @@ function EnvironmentResources() {
     {
       tabId: 'teams',
       label: 'Teams',
+      isDisabled: !canViewTeams,
+      tooltip: getMissingViewPermissionMessage('team:read'),
       component: (
         <TabTableWrapper>
           <TeamMembershipsSummary
@@ -226,13 +273,35 @@ function EnvironmentResources() {
     0
   )
 
+  const inaccessibleTabMessage =
+    tabAnchor === 'credentials' && !canViewCredentials
+      ? getMissingViewPermissionMessage('credential:read')
+      : tabAnchor === 'teams' && !canViewTeams
+        ? getMissingViewPermissionMessage('team:read')
+        : undefined
+
+  if (inaccessibleTabMessage) {
+    return (
+      <StatusBanner
+        tone="error"
+        icon="error"
+        title="Permission required"
+        description={inaccessibleTabMessage}
+        primaryAction={{
+          label: 'Go back to resources',
+          onClick: () => setTabAnchor('resources'),
+        }}
+      />
+    )
+  }
+
   return (
     <Tabs
       data={tabsData}
       currentTabIndex={tabAnchorIndex}
       onTabClick={({ index }) => {
         const tabData = tabsData.at(index)
-        if (!isDefined(tabData)) return
+        if (!isDefined(tabData) || tabData.isDisabled) return
         setTabAnchor(tabData.tabId)
       }}
     />

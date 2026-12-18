@@ -14,6 +14,10 @@ import {
 import iconLoader from 'src/helpers/iconLoader'
 import { getColor } from 'src/helpers/theme'
 import usePagination from 'src/hooks/usePagination'
+import {
+  getOperationPermissionError,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import { useCredentialEnvironmentLink } from 'src/services/hooks/credentials'
 import useProject from 'src/services/hooks/project'
 import { isDefined } from 'src/utils/typeGuards'
@@ -32,6 +36,21 @@ export function CredentialsSummary({
   environmentId,
 }: CredentialsSummaryProps) {
   const navigate = useNavigate()
+  const { isLoading: isLoadingPermissions, isUserAllowedTo } =
+    useUserPermissions({ projectId, environmentId })
+
+  const isAllowed = (permission: string) =>
+    isLoadingPermissions || isUserAllowedTo(permission)
+  const linkPermissionError = getOperationPermissionError(
+    'credential',
+    'update',
+    isAllowed
+  )
+  const removePermissionError = getOperationPermissionError(
+    'credential',
+    'delete',
+    isAllowed
+  )
 
   const { pagination, currentPage, setPageCount } = usePagination({
     ignoreUrlParams: true,
@@ -142,8 +161,13 @@ export function CredentialsSummary({
       pagination={pagination}
       resourceTypeHumanReadable="Credential"
       actions={{
-        link: true,
-        unlink: true,
+        link: !linkPermissionError,
+        unlink: !linkPermissionError,
+        errors: {
+          link: linkPermissionError,
+          unlink: linkPermissionError,
+          remove: removePermissionError,
+        },
       }}
       navigateCallback={(action, row) => {
         const credentialId = Number(row.id)

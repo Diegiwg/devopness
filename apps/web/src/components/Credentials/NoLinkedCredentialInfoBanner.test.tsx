@@ -8,6 +8,13 @@ import NoLinkedCredentialInfoBanner from './NoLinkedCredentialInfoBanner'
 jest.mock('@tanstack/react-router', () => ({
   useLocation: jest.fn(),
 }))
+jest.mock('src/hooks/useUserPermissions', () => ({
+  useUserPermissions: () => ({
+    isUserAllowedTo: () => true,
+    isLoading: false,
+  }),
+  getOperationPermissionError: () => undefined,
+}))
 jest.mock('src/components/NavigationLink', () => ({
   __esModule: true,
   default: ({ children, to }: { children: ReactNode; to: string }) => (

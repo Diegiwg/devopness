@@ -18,12 +18,27 @@ import { isDefined } from 'src/utils/typeGuards'
 
 import { StyledTooltipTextWrapper } from './styled'
 import type {
+  ActionName,
   ResourceSummaryTableProps,
   TableColumns,
   TableData,
 } from './types'
 
 const ACTION_ICON_SIZE = 18
+
+function getDisabledActionMessage(
+  actions: ResourceSummaryTableProps['actions'],
+  action: ActionName,
+  fallback?: string
+): string | undefined {
+  return actions?.errors?.[action]?.message ?? fallback
+}
+
+function getSingleOperationLabel(operation?: { label?: string; name: string }) {
+  return typeof operation?.label === 'string' && operation.label
+    ? operation.label
+    : (operation?.name.replace('-', ' ') ?? '')
+}
 
 type LoadingColumn = {
   accessorKey: string
@@ -122,30 +137,62 @@ function ResourceSummaryTable({
           ? () => (
               <>
                 <ConditionalComponent condition={isDefined(actions?.link)}>
-                  <Button
-                    onClick={() => {
-                      navigateCallback('link', {
-                        id: undefined,
-                      })
-                    }}
-                    disabled={!actions?.link}
-                    icon="link"
+                  <Tooltip
+                    title={
+                      isDefined(actions?.link) && !actions.link
+                        ? (getDisabledActionMessage(actions, 'link') ?? '')
+                        : ''
+                    }
+                    enableTouch={actions?.link === false}
+                    disableHoverListener={!getDisabledActionMessage(actions, 'link')}
                   >
-                    link {resourceTypeHumanReadable}
-                  </Button>
+                    <Button
+                      onClick={() => {
+                        navigateCallback('link', {
+                          id: undefined,
+                        })
+                      }}
+                      disabled={!actions?.link}
+                      icon="link"
+                      style={
+                        actions?.link === false
+                          ? { cursor: 'not-allowed' }
+                          : undefined
+                      }
+                    >
+                      link {resourceTypeHumanReadable}
+                    </Button>
+                  </Tooltip>
                 </ConditionalComponent>
                 <ConditionalComponent condition={isDefined(actions?.add)}>
-                  <Button
-                    onClick={() => {
-                      navigateCallback('add', {
-                        id: undefined,
-                      })
-                    }}
-                    disabled={!actions?.add}
-                    icon="plus"
+                  <Tooltip
+                    title={
+                      actions?.add === false
+                        ? (getDisabledActionMessage(actions, 'add') ?? '')
+                        : ''
+                    }
+                    enableTouch={actions?.add === false}
+                    disableHoverListener={
+                      !getDisabledActionMessage(actions, 'add')
+                    }
                   >
-                    add {resourceTypeHumanReadable}
-                  </Button>
+                    <Button
+                      onClick={() => {
+                        navigateCallback('add', {
+                          id: undefined,
+                        })
+                      }}
+                      disabled={!actions?.add}
+                      icon="plus"
+                      style={
+                        actions?.add === false
+                          ? { cursor: 'not-allowed' }
+                          : undefined
+                      }
+                    >
+                      add {resourceTypeHumanReadable}
+                    </Button>
+                  </Tooltip>
                 </ConditionalComponent>
 
                 {/* Custom header actions */}
@@ -164,6 +211,7 @@ function ResourceSummaryTable({
                         key={name}
                         title={tooltip ?? ''}
                         disableHoverListener={!tooltip}
+                        enableTouch={buttonProps.disabled === true}
                       >
                         <Button
                           {...buttonProps}
@@ -199,6 +247,7 @@ function ResourceSummaryTable({
                     key={name}
                     title={tooltip ?? ''}
                     disableHoverListener={!tooltip}
+                    enableTouch={buttonProps.disabled === true}
                   >
                     <Button
                       {...buttonProps}
@@ -217,26 +266,41 @@ function ResourceSummaryTable({
                 isDefined(actions?.actions) && actions.actions.length === 1
               }
             >
-              <NavigationLink
-                hideUnderline
-                hideUnderlineOnHover
-                to={
-                  isDefined(navigateUrl) && isDefined(actions?.actions?.at(0))
-                    ? navigateUrl(actions.actions[0].name, row.original)
-                    : ''
-                }
-              >
-                <Button
-                  type="button"
-                  typeSize="medium"
+              {actions?.actions?.[0]?.isDisabled ? (
+                <Tooltip
+                  title={actions?.actions?.[0]?.tooltip ?? ''}
+                  enableTouch
                 >
-                  {isDefined(actions?.actions?.at(0)) &&
-                  'label' in actions.actions[0] &&
-                  typeof actions.actions[0].label === 'string'
-                    ? actions.actions[0].label
-                    : (actions?.actions?.at(0)?.name.replace('-', ' ') ?? '')}
-                </Button>
-              </NavigationLink>
+                  <Button
+                    type="button"
+                    typeSize="medium"
+                    disabled
+                    style={{ cursor: 'not-allowed' }}
+                  >
+                    {getSingleOperationLabel(actions?.actions?.[0])}
+                  </Button>
+                </Tooltip>
+              ) : (
+                <NavigationLink
+                  hideUnderline
+                  hideUnderlineOnHover
+                  to={
+                    isDefined(navigateUrl) && isDefined(actions?.actions?.at(0))
+                      ? navigateUrl(
+                          actions?.actions?.[0]?.name ?? '',
+                          row.original
+                        )
+                      : ''
+                  }
+                >
+                  <Button
+                    type="button"
+                    typeSize="medium"
+                  >
+                    {getSingleOperationLabel(actions?.actions?.[0])}
+                  </Button>
+                </NavigationLink>
+              )}
             </ConditionalComponent>
             <ConditionalComponent
               condition={
@@ -325,8 +389,15 @@ function ResourceSummaryTable({
             </ConditionalComponent>
             <ConditionalComponent condition={isDefined(actions?.run)}>
               <Tooltip
-                title={disabledDeployTooltipMessage ?? ''}
+                title={
+                  actions?.run === false
+                    ? (getDisabledActionMessage(actions, 'run') ??
+                      disabledDeployTooltipMessage ??
+                      '')
+                    : ''
+                }
                 disableHoverListener={!!actions?.run}
+                enableTouch={actions?.run === false}
               >
                 <Button
                   type="button"
@@ -338,6 +409,11 @@ function ResourceSummaryTable({
                     navigateCallback('run', row.original)
                   }}
                   disabled={!actions?.run || row.original.id === 0}
+                  style={
+                    actions?.run === false
+                      ? { cursor: 'not-allowed' }
+                      : undefined
+                  }
                   icon="devopness"
                 >
                   run
@@ -347,11 +423,13 @@ function ResourceSummaryTable({
             <ConditionalComponent condition={isDefined(actions?.deploy)}>
               <Tooltip
                 title={
-                  isDefined(actions?.deploy) && !actions.deploy
-                    ? (disabledDeployTooltipMessage ??
+                  actions?.deploy === false
+                    ? (getDisabledActionMessage(actions, 'deploy') ??
+                      disabledDeployTooltipMessage ??
                       'This resource cannot be deployed')
                     : undefined
                 }
+                enableTouch={actions?.deploy === false}
               >
                 <Button
                   type="button"
@@ -360,6 +438,11 @@ function ResourceSummaryTable({
                     navigateCallback('deploy', row.original)
                   }}
                   disabled={!actions?.deploy || row.original.id === 0}
+                  style={
+                    actions?.deploy === false
+                      ? { cursor: 'not-allowed' }
+                      : undefined
+                  }
                 >
                   deploy
                 </Button>
@@ -368,10 +451,12 @@ function ResourceSummaryTable({
             <ConditionalComponent condition={isDefined(actions?.remove)}>
               <Tooltip
                 title={
-                  isDefined(actions?.remove) && !actions.remove
-                    ? 'This resource cannot be removed'
+                  actions?.remove === false
+                    ? (getDisabledActionMessage(actions, 'remove') ??
+                      'This resource cannot be removed')
                     : undefined
                 }
+                enableTouch={actions?.remove === false}
               >
                 <Button
                   noPadding
@@ -382,7 +467,12 @@ function ResourceSummaryTable({
                   onClick={() => navigateCallback('remove', row.original)}
                   iconSize={ACTION_ICON_SIZE}
                   disabled={!actions?.remove || row.original.id === 0}
-                  style={{ padding: '0 8px' }}
+                  style={{
+                    padding: '0 8px',
+                    ...(actions?.remove === false
+                      ? { cursor: 'not-allowed' }
+                      : {}),
+                  }}
                 >
                   remove
                 </Button>
@@ -391,10 +481,12 @@ function ResourceSummaryTable({
             <ConditionalComponent condition={isDefined(actions?.unlink)}>
               <Tooltip
                 title={
-                  isDefined(actions?.unlink) && !actions.unlink
-                    ? 'This resource cannot be unlinked'
+                  actions?.unlink === false
+                    ? (getDisabledActionMessage(actions, 'unlink') ??
+                      'This resource cannot be unlinked')
                     : undefined
                 }
+                enableTouch={actions?.unlink === false}
               >
                 <Button
                   noPadding
@@ -405,9 +497,42 @@ function ResourceSummaryTable({
                   onClick={() => navigateCallback('unlink', row.original)}
                   iconSize={ACTION_ICON_SIZE}
                   disabled={!actions?.unlink || row.original.id === 0}
-                  style={{ padding: '0 8px' }}
+                  style={{
+                    padding: '0 8px',
+                    ...(actions?.unlink === false
+                      ? { cursor: 'not-allowed' }
+                      : {}),
+                  }}
                 >
                   unlink
+                </Button>
+              </Tooltip>
+            </ConditionalComponent>
+            <ConditionalComponent condition={isDefined(actions?.archive)}>
+              <Tooltip
+                title={
+                  actions?.archive === false
+                    ? (getDisabledActionMessage(actions, 'archive') ??
+                      'This resource cannot be archived')
+                    : undefined
+                }
+                enableTouch={actions?.archive === false}
+              >
+                <Button
+                  noPadding
+                  typeSize="medium"
+                  buttonType="borderless"
+                  color={getColor('red.500')}
+                  onClick={() => navigateCallback('archive', row.original)}
+                  disabled={!actions?.archive || row.original.id === 0}
+                  style={{
+                    padding: '0 8px',
+                    ...(actions?.archive === false
+                      ? { cursor: 'not-allowed' }
+                      : {}),
+                  }}
+                >
+                  archive
                 </Button>
               </Tooltip>
             </ConditionalComponent>
