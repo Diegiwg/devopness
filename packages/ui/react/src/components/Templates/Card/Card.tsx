@@ -234,7 +234,11 @@ const Card = ({ children, ...props }: CardProps) => (
 
           return (
             <StyledAddCta>
-              <Tooltip title={disabled ? disabledTooltip : tooltip}>
+              <Tooltip
+                title={disabled ? disabledTooltip : tooltip}
+                enableTouch={disabled}
+                style={{ cursor: disabled ? 'not-allowed' : 'auto' }}
+              >
                 {disabled ? (
                   <StyledAddCtaButton
                     aria-label={disabledTooltip ?? 'add'}
