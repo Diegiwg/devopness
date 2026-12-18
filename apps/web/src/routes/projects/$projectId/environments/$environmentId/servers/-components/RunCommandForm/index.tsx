@@ -6,10 +6,9 @@ import {
   Input,
   Label,
   MultiStepForm,
-  Radio,
+  Select,
   type StepperDataProps,
   TextArea,
-  Tooltip,
 } from '@devopness/ui-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitHandler } from 'react-hook-form'
@@ -19,7 +18,7 @@ import { useRunCommandServer } from 'src/services/hooks/server'
 type RunCommandFormData = {
   command: string
   trigger_comment?: string
-  run_as_user: 'devopness' | 'root'
+  run_as_user: { label: string; value: string } | null
 }
 
 type RunCommandFormProps = {
@@ -38,7 +37,7 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
     defaultValues: {
       command: '',
       trigger_comment: '',
-      run_as_user: 'devopness',
+      run_as_user: { label: 'Devopness User', value: 'devopness' },
     },
   })
   const {
@@ -92,25 +91,21 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
             })}
           />
 
+          <Label
+            value="Run as User"
+            helpValue="Commands run as the Devopness OS user. Root mode is planned for a later milestone."
+          />
           <Controller
             control={control}
             name="run_as_user"
-            render={({ field }) => (
-              <Tooltip title="Commands run as the Devopness OS user. Root mode is planned for a later milestone.">
-                <div>
-                  <Radio.Root
-                    label="Run as User"
-                    name={field.name}
-                    value={field.value}
-                    onChange={field.onChange}
-                  >
-                    <Radio.Item
-                      label="Devopness User"
-                      value="devopness"
-                    />
-                  </Radio.Root>
-                </div>
-              </Tooltip>
+            render={({ field, fieldState }) => (
+              <Select
+                options={[{ label: 'Devopness User', value: 'devopness' }]}
+                placeholder="Select a user"
+                error={fieldState.error}
+                isReadOnly
+                {...field}
+              />
             )}
           />
 
