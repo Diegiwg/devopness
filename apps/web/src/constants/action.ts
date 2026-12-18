@@ -44,6 +44,7 @@ const IGNORED_OPERATIONS_ACTIONS_MENU = [
 const PRIMARY_ACTION_BY_RESOURCE_TYPE: {
   [K in ResourceTypePlural]?: Operation | null
 } = {
+  networks: 'get_status',
   servers: 'run_command',
 }
 
