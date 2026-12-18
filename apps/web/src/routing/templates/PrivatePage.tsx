@@ -410,14 +410,17 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                   operations: isDefined(resourceId)
                     ? supportedOperations.map(
                         ({ operation, operation_human_readable: label }) => {
-                          const canRunOperation = isUserAllowedTo(
-                            `${resourceTypePlural ?? ''}:${operation ?? ''}`
-                          )
+                          const isRunCommand =
+                            resourceTypePlural === 'servers' &&
+                            operation === 'run_command'
+                          const canRunCommand = isRunCommand
+                            ? isUserAllowedTo('server:run_command')
+                            : true
 
                           return {
                             label,
                             name: operation?.replaceAll('_', '-') ?? '',
-                            ...(canRunOperation
+                            ...(canRunCommand
                               ? {}
                               : {
                                   isDisabled: true,

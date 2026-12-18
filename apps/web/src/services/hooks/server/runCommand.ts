@@ -31,7 +31,8 @@ function useRunCommandServer() {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: `Bearer ${devopnessApi.accessToken}`,
+              // Mirror the SDK's auth choice so API-token sessions work here too.
+              Authorization: `Bearer ${devopnessApi.apiToken ?? devopnessApi.accessToken}`,
             },
             body: JSON.stringify(payload),
           }

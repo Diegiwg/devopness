@@ -49,6 +49,8 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
 
   const onSubmit: SubmitHandler<RunCommandFormData> = (data) => {
     setError(null)
+    // `run_as_user` is UI-only: root stays disabled here and the API decides
+    // the execution mode from the route.
     run(
       serverId,
       {
