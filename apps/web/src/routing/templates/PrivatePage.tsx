@@ -129,6 +129,26 @@ function checkPermission({
   return undefined
 }
 
+function getOperationPermissionError({
+  resourceTypePlural,
+  operation,
+  isUserAllowedTo,
+}: {
+  resourceTypePlural: ReturnType<typeof getResourceTypePluralFromUrl>
+  operation: string | null | undefined
+  isUserAllowedTo: ReturnType<typeof useUserPermissions>['isUserAllowedTo']
+}): { message: string } | undefined {
+  if (!operation || resourceTypePlural === 'personal-access-tokens') {
+    return undefined
+  }
+
+  const resourceType = formatTextToSingular(resourceTypePlural ?? '')
+
+  return isUserAllowedTo(`${resourceType}:${operation}`)
+    ? undefined
+    : { message: 'You do not have permission to run this operation.' }
+}
+
 function PrivatePage({ children }: PropsWithChildren) {
   return (
     <SidebarProvider>
@@ -395,6 +415,11 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                 navigateButtons={currentBreadcrumb.meta.submenuButtons}
                 primaryAction={{
                   enable: isDefined(primaryOperationData) ? true : undefined,
+                  errors: getOperationPermissionError({
+                    resourceTypePlural,
+                    operation: primaryOperation,
+                    isUserAllowedTo,
+                  }),
                   ...(primaryOperationData
                     ? {
                         label:
@@ -410,23 +435,21 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                   operations: isDefined(resourceId)
                     ? menuOperations.map(
                         ({ operation, operation_human_readable: label }) => {
-                          const isRunCommand =
-                            resourceTypePlural === 'servers' &&
-                            operation === 'run_command'
-                          const canRunCommand = isRunCommand
-                            ? isUserAllowedTo('server:run_command')
-                            : true
+                          const permissionError = getOperationPermissionError({
+                            resourceTypePlural,
+                            operation,
+                            isUserAllowedTo,
+                          })
 
                           return {
                             label,
                             name: operation?.replaceAll('_', '-') ?? '',
-                            ...(canRunCommand
-                              ? {}
-                              : {
+                            ...(permissionError
+                              ? {
                                   isDisabled: true,
-                                  tooltip:
-                                    'You do not have permission to run this command',
-                                }),
+                                  tooltip: permissionError.message,
+                                }
+                              : {}),
                           }
                         }
                       )
