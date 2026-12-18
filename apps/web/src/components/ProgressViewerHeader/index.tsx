@@ -166,6 +166,10 @@ interface ProgressViewerHeaderData {
    * Retry action function
    */
   retryAction?: () => Promise<void>
+  /**
+   * Why the user cannot retry this action, shown on the disabled button.
+   */
+  retryPermissionError?: string
 }
 
 function ProgressViewerHeader({
@@ -189,6 +193,7 @@ function ProgressViewerHeader({
   isLoading,
   retryOf,
   retryAction,
+  retryPermissionError,
 }: ProgressViewerHeaderData) {
   const contextData = ACTION_CONTEXT_CONFIG[actionContext]
 
@@ -294,13 +299,29 @@ function ProgressViewerHeader({
                   '—'
                 )}
               </div>
-              <Button
-                onClick={retryAction}
-                typeSize="medium"
-                disabled={status === SdkModels.ActionStatus.Pending}
-              >
-                Retry
-              </Button>
+              <Tooltip title={retryPermissionError ?? ''}>
+                <Button
+                  onClick={retryAction}
+                  typeSize="medium"
+                  disabled={
+                    status === SdkModels.ActionStatus.Pending ||
+                    Boolean(retryPermissionError)
+                  }
+                >
+                  Retry
+                </Button>
+              </Tooltip>
+              {retryPermissionError && (
+                <span
+                  style={{
+                    color: getColor('gray.600'),
+                    fontSize: '11px',
+                    maxWidth: '220px',
+                  }}
+                >
+                  {retryPermissionError}
+                </span>
+              )}
             </div>
           )}
         </TopicContent>

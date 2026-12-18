@@ -4,6 +4,15 @@ import { render, screen } from 'tests-utils/custom-render'
 
 import { RunCommandForm } from '.'
 
+jest.mock('src/hooks/useUserPermissions', () => ({
+  useUserPermissions: () => ({
+    isUserAllowedTo: () => false,
+    isLoading: false,
+  }),
+  getMissingPermissionMessage: (permission: string) =>
+    `Requires ${permission}.`,
+}))
+
 describe('RunCommandForm', () => {
   it('shows the command field, the optional reason and the non-interactive hint', () => {
     render(
@@ -27,5 +36,20 @@ describe('RunCommandForm', () => {
     expect(
       screen.getByLabelText(/Runs non-interactively as the devopness user/)
     ).toBeInTheDocument()
+  })
+
+  it('disables submission and names the missing permission on direct access', () => {
+    render(
+      <RunCommandForm
+        serverId={3717}
+        environmentId={10676}
+        resourceDetailsUrl="/projects/1/environments/2/servers/3717"
+      />
+    )
+
+    expect(screen.getByText('Requires server:run_command.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^run command$/i })
+    ).toBeDisabled()
   })
 })

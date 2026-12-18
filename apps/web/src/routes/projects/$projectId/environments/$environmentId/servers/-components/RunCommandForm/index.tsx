@@ -13,7 +13,12 @@ import {
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitHandler } from 'react-hook-form'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
+import {
+  getMissingPermissionMessage,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import { useRunCommandServer } from 'src/services/hooks/server'
+import { isDefined } from 'src/utils/typeGuards'
 
 type RunCommandFormData = {
   command: string
@@ -23,12 +28,21 @@ type RunCommandFormData = {
 
 type RunCommandFormProps = {
   serverId: number
+  environmentId?: number | string
+  projectId?: number | string
   resourceDetailsUrl: string
 }
 
-function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
+function RunCommandForm({
+  serverId,
+  environmentId,
+  projectId,
+  resourceDetailsUrl,
+}: RunCommandFormProps) {
   const navigate = useNavigate()
   const { run, isMutating } = useRunCommandServer()
+  const { isUserAllowedTo, isLoading: isLoadingPermissions } =
+    useUserPermissions({ environmentId, projectId })
   const [error, setError] = useState<SdkExceptions.ErrorResponseData | null>(
     null
   )
@@ -47,9 +61,21 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
     formState: { errors },
   } = formMethods
 
+  const permission = 'server:run_command'
+  // A direct URL reaches this form without passing through the submenu, so it
+  // must reject users who cannot run the command before they can submit.
+  const hasPermissionContext = isDefined(environmentId) || isDefined(projectId)
+  const isPermissionMissing =
+    hasPermissionContext &&
+    !isLoadingPermissions &&
+    !isUserAllowedTo(permission)
+  const permissionError = isPermissionMissing
+    ? getMissingPermissionMessage(permission)
+    : undefined
+
   const onSubmit: SubmitHandler<RunCommandFormData> = (data) => {
     setError(null)
-    // The execution user is fixed by the route, so the radio is display-only.
+    // The execution user is fixed by the route, so the selector is display-only.
     run(
       serverId,
       {
@@ -141,7 +167,8 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
           onSubmit={onSubmit}
           onCancel={() => navigate({ to: resourceDetailsUrl as never })}
           submitting={isMutating}
-          error={error}
+          disabledConfirm={isPermissionMissing || isLoadingPermissions}
+          error={permissionError ? { message: permissionError } : error}
           confirmButton={{ value: 'Run command' }}
         />
       </FormProvider>

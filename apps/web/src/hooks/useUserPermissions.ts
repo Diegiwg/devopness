@@ -159,6 +159,14 @@ function useUserPermissions(
   }
 }
 
+/**
+ * Names the missing permission so a disabled control tells users what to ask
+ * for instead of pointing them at a generic permissions page.
+ */
+function getMissingPermissionMessage(permission: string): string {
+  return `Requires ${permission}.`
+}
+
 export type { Operation, Permission }
 
-export { useUserPermissions }
+export { getMissingPermissionMessage, useUserPermissions }

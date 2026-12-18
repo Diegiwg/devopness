@@ -187,6 +187,23 @@ describe('ProgressViewerHeader', () => {
       expect(retryAction).toHaveBeenCalledTimes(1)
     })
 
+    it('should disable Retry and explain the missing permission', () => {
+      const retryAction = jest.fn()
+      const { getByText } = render(
+        <ProgressViewerHeader
+          {...progressViewerHeaderProps}
+          status={SdkModels.ActionStatus.Failed}
+          retryAction={retryAction}
+          retryPermissionError="Requires server:run_command."
+        />
+      )
+
+      expect(getByText('Retry').closest('button')).toBeDisabled()
+      expect(getByText('Requires server:run_command.')).toBeInTheDocument()
+      fireEvent.click(getByText('Retry'))
+      expect(retryAction).not.toHaveBeenCalled()
+    })
+
     it('should render the "Retry of" information when provided', () => {
       const retryOf = 12345
       const { getByText } = render(

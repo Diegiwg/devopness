@@ -81,9 +81,8 @@ type SubmenuButton = {
 }
 
 /**
- * Primary action is `deploy` for most resources, but a server's primary
- * operation is running a command. Keeping the label and operation in the
- * button config avoids hardcoding a resource-specific path in the submenu.
+ * The label and operation travel with the button config so the submenu does
+ * not hardcode a resource-specific path.
  */
 type PrimaryActionButton = SubmenuButton & {
   label?: string
@@ -222,6 +221,18 @@ function GenericSubmenuButton({
             {label}
           </Button>
         </ConditionalWrapper>
+        {isMobile && errors && (
+          <span
+            style={{
+              color: getColor('gray.600'),
+              display: 'block',
+              fontSize: '11px',
+              marginTop: '4px',
+            }}
+          >
+            {errors.message}
+          </span>
+        )}
       </WrapperDiv>
     </Tooltip>
   )

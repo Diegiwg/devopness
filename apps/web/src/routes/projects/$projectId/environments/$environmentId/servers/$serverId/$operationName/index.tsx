@@ -22,6 +22,8 @@ export const Route = createFileRoute(
       return (
         <RunCommandForm
           serverId={Number(serverId)}
+          environmentId={environmentId}
+          projectId={projectId}
           resourceDetailsUrl={resourceDetailsUrl}
         />
       )

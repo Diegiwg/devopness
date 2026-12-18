@@ -21,6 +21,10 @@ import {
 import { formatTextToSingular } from 'src/helpers/format'
 import type { Icon } from 'src/helpers/iconLoader'
 import { useNotifications } from 'src/hooks/notification'
+import {
+  getMissingPermissionMessage,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import { useResource } from 'src/hooks/useResource'
 import type { Operation } from 'src/hooks/useUserPermissions'
 import { BannerNotFoundContent as BannerNotFound } from 'src/components/Banners/BannerNotFound'
@@ -74,6 +78,8 @@ function RunPipelineForm({
 }: RunPipelineFormProps) {
   const navigate = useNavigate()
   const { triggerNotification } = useNotifications()
+  const { isUserAllowedTo, isLoading: isLoadingPermissions } =
+    useUserPermissions({ environmentId, projectId })
   const pipelineDefaultData: PipelineOptionData =
     pipelineState && JSON.parse(pipelineState)
   const formDefaultValues = pipelineDefaultData?.id
@@ -434,6 +440,19 @@ function RunPipelineForm({
   }
 
   const isSubmitting = isSubmittingPipelineAction || isSubmittingResourceAction
+  const permission = `${formatTextToSingular(
+    pipelineResourceTypePlural ?? ''
+  )}:${operationName.replaceAll('-', '_')}`
+  // A direct URL reaches this form without passing through the submenu, so the
+  // permission has to be checked here before the confirm button can submit.
+  const hasPermissionContext = isDefined(environmentId) || isDefined(projectId)
+  const isPermissionMissing =
+    hasPermissionContext &&
+    !isLoadingPermissions &&
+    !isUserAllowedTo(permission)
+  const permissionError = isPermissionMissing
+    ? getMissingPermissionMessage(permission)
+    : undefined
 
   return (
     <Container shouldRemoveTopMargin>
@@ -449,7 +468,8 @@ function RunPipelineForm({
           onSubmit={onFormSubmit}
           onCancel={onFormCancel}
           submitting={isSubmitting}
-          error={errorData}
+          disabledConfirm={isPermissionMissing || isLoadingPermissions}
+          error={permissionError ? { message: permissionError } : errorData}
           confirmButton={{
             backgroundColor: '',
             value: operationHumanReadableLabel,
