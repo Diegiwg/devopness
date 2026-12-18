@@ -1,4 +1,7 @@
+import camelCase from 'lodash/camelCase'
+import startCase from 'lodash/startCase'
 import type { ResourceType } from 'src/constants/resourceTypes'
+import { resourceTypeHumanReadable } from 'src/constants/resourceTypes'
 import useEnvironment from 'src/services/hooks/environment'
 import { useOrganization } from 'src/services/hooks/organizations/organization'
 import useProject from 'src/services/hooks/project'
@@ -18,6 +21,7 @@ type Operation =
   | 'start'
   | 'stop'
   | 'get_status'
+  | 'run_command'
   | 'deploy'
   | 'custom'
   | 'provision'
@@ -158,6 +162,55 @@ function useUserPermissions(
   }
 }
 
+/**
+ * Names the missing permission so a disabled control tells users what to ask
+ * for instead of pointing them at a generic permissions page.
+ */
+function getPermissionHumanReadable(permission: string): string {
+  const [resource, operation] = permission.split(':')
+  const resourceName =
+    resourceTypeHumanReadable[
+      camelCase(resource) as keyof typeof resourceTypeHumanReadable
+    ] ?? startCase(resource)
+
+  return `${resourceName} ${startCase(operation ?? '')}`.trim()
+}
+
+function getMissingPermissionMessage(permission: string): string {
+  return `You do not have the ${getPermissionHumanReadable(
+    permission
+  )} permission to run this operation.`
+}
+
+function getMissingViewPermissionMessage(permission: string): string {
+  return `You do not have the ${getPermissionHumanReadable(
+    permission
+  )} permission to view this section.`
+}
+
+/**
+ * Shared gate for every control that maps to a resource operation, so list
+ * rows, submenus and forms all explain a denial the same way.
+ */
+function getOperationPermissionError(
+  resourceType: string | undefined,
+  operation: string | undefined | null,
+  isUserAllowedTo: (permission: string) => boolean
+): { message: string } | undefined {
+  if (!resourceType || !operation) return undefined
+
+  const permission = `${resourceType}:${operation}`
+
+  return isUserAllowedTo(permission)
+    ? undefined
+    : { message: getMissingPermissionMessage(permission) }
+}
+
 export type { Operation, Permission }
 
-export { useUserPermissions }
+export {
+  getMissingPermissionMessage,
+  getMissingViewPermissionMessage,
+  getOperationPermissionError,
+  useUserPermissions,
+}

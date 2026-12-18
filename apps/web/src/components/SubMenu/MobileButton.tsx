@@ -58,13 +58,14 @@ export const MobileButton = ({
   ) => {
     const buttons = []
 
-    if (actions.deploy?.enable) {
+    if (actions.primaryAction?.enable) {
       buttons.push(
         <GenericSubmenuButton
-          key="deploy"
-          label="Deploy"
-          url={navigateUrl('deploy')}
-          {...actions.deploy}
+          key="primary-action"
+          label={actions.primaryAction.label ?? 'Deploy'}
+          url={navigateUrl(actions.primaryAction.operation ?? 'deploy')}
+          enable={actions.primaryAction.enable}
+          errors={actions.primaryAction.errors}
           buttonType="Default"
         />
       )

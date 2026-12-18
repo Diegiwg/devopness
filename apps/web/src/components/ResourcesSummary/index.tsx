@@ -4,7 +4,6 @@ import {
   ResourceDataCardList,
   ViewDetailsContent,
 } from '@devopness/ui-react'
-import { useStaticResourceType } from '@hooks/static'
 import { useMediaQuery } from '@mui/material'
 import {
   Link,
@@ -19,7 +18,6 @@ import type {
   NavigateCallbackProps,
   ResourceSummaryTableProps,
 } from 'src/components/ResourceSummaryTable/types'
-import { IGNORED_OPERATIONS_ACTIONS_MENU } from 'src/constants/action'
 import {
   DevopnessResourceTypePlural,
   formatResourceTypePluralToHumanReadable,
@@ -34,6 +32,11 @@ import { getImageAssetURLFor } from 'src/helpers/assets'
 import { formatTextToSingular } from 'src/helpers/format'
 import usePagination from 'src/hooks/usePagination'
 import { useResourceList } from 'src/hooks/useResourceList'
+import { useUserPermissions } from 'src/hooks/useUserPermissions'
+import {
+  gateResourceActions,
+  useResourceActions,
+} from 'src/services/hooks/resourcesSummary/useResourceActions'
 import { BannerNotFoundContent as NotFound } from 'src/components/Banners/BannerNotFound'
 import int from 'src/utils/int'
 import { joinPaths } from 'src/utils/joinPaths'
@@ -393,26 +396,7 @@ function DataFetchingResourcesSummary(props: ResourcesSummaryProps) {
     },
     isArchived: isArchivedEnvironmentsRoute,
   })
-  const { data: staticResourceTypeData } = useStaticResourceType(resourceType)
-
-  /**
-   * List with all supported resource type operations
-   *
-   * Allows deploy to be shown in ACTIONS dropdown in resource list pages
-   */
-  const supportedOperations =
-    staticResourceTypeData?.supported_operations.filter(
-      ({ operation }) =>
-        !IGNORED_OPERATIONS_ACTIONS_MENU.includes(operation) ||
-        operation === 'deploy'
-    ) ?? []
-
-  const resourceOperations = supportedOperations.map(
-    ({ operation, operation_human_readable: label }) => ({
-      label,
-      name: operation?.replaceAll('_', '-') ?? '',
-    })
-  )
+  const actions = useResourceActions(resourceType, { environmentId, projectId })
 
   const handleAcceptInvitation = (
     invitationId: string,
@@ -754,15 +738,7 @@ function DataFetchingResourcesSummary(props: ResourcesSummaryProps) {
             operation as '/',
           ])
         }
-        actions={{
-          actions:
-            resourceOperations.length > 0 ? resourceOperations : undefined,
-          accept: resourceType === 'user-team-invitations' ? true : undefined,
-          reject: resourceType === 'user-team-invitations' ? true : undefined,
-          remove: ['team-memberships', 'invitations'].includes(resourceType)
-            ? true
-            : undefined,
-        }}
+        actions={actions}
       />
     </>
   )
@@ -787,12 +763,27 @@ function ResourcesSummary(props: ResourcesSummaryProps) {
     pageCount = 0,
     navigateCallback = () => {},
   } = props
-  const { resourceType: resourceTypeParam } = useRouteResourceType(props)
+  const {
+    resourceType: resourceTypeParam,
+    projectId,
+    environmentId,
+  } = useRouteResourceType(props)
   const resourceType = (resourceTypeProp ?? resourceTypeParam) as
     | ResourceTypePlural
     | DevopnessResourceTypePlural
   const isMobile = useMediaQuery('(max-width:768px)')
   const { pathname } = useLocation()
+  const { isLoading: isLoadingPermissions, isUserAllowedTo } =
+    useUserPermissions({ environmentId, projectId })
+  const hasPermissionContext = !!projectId || !!environmentId
+
+  // Callers without a project or environment scope keep their actions as-is;
+  // there are no permissions to check in that case.
+  const actions = gateResourceActions(
+    props.actions,
+    resourceType,
+    !hasPermissionContext || isLoadingPermissions ? () => true : isUserAllowedTo
+  )
 
   if (!data || !schema) {
     return <DataFetchingResourcesSummary {...props} />
@@ -840,9 +831,9 @@ function ResourcesSummary(props: ResourcesSummaryProps) {
         viewDetailsLinkAs: Link,
         actions:
           row.actions ||
-          (props.actions && (
+          (actions && (
             <DynamicActionButtons
-              actions={props.actions}
+              actions={actions}
               navigateCallback={navigateCallback}
               row={row}
               pathname={pathname}
@@ -886,7 +877,7 @@ function ResourcesSummary(props: ResourcesSummaryProps) {
       emptyTableImage={props.emptyTableImage || DEFAULT_EMPTY_TABLE_IMAGE}
       emptyTableMessage={props.emptyTableMessage}
       disabledDeployTooltipMessage={props.disabledDeployTooltipMessage}
-      actions={props.actions}
+      actions={actions}
       resourceTypeHumanReadable={props.resourceTypeHumanReadable}
     />
   )

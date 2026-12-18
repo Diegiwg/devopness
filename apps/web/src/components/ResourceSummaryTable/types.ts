@@ -17,6 +17,36 @@ type TableData = {
 
 type TableColumns = TableColumn<TableData>[]
 
+type ActionName =
+  | 'link'
+  | 'add'
+  | 'edit'
+  | 'accept'
+  | 'actions'
+  | 'reject'
+  | 'run'
+  | 'deploy'
+  | 'remove'
+  | 'unlink'
+  | 'invitations'
+  | 'members'
+  | 'archive'
+
+type BooleanActionName = Exclude<ActionName, 'actions'>
+
+type ActionError = { message: string }
+
+type ActionErrors = Partial<Record<ActionName, ActionError>>
+
+type TableActionOperation = {
+  label?: string
+  name: string
+  /** Disables the dropdown option or the single-operation button */
+  isDisabled?: boolean
+  /** Explains why the operation is disabled */
+  tooltip?: string
+}
+
 type CustomAction = Omit<ButtonProps, 'children' | 'onClick'> & {
   /** Button text */
   label: string
@@ -81,7 +111,7 @@ type ResourceSummaryTableProps = {
     /**
      * show/hide actions button (array of strings: show enabled/disabled according to array length, undefined: hide)
      */
-    actions?: { name: string }[]
+    actions?: TableActionOperation[]
     /**
      * show/hide reject button (boolean: show enabled/disabled, undefined: hide)
      */
@@ -103,6 +133,10 @@ type ResourceSummaryTableProps = {
      */
     unlink?: boolean
     /**
+     * show/hide archive button (boolean: show enabled/disabled, undefined: hide)
+     */
+    archive?: boolean
+    /**
      * show/hide invitations button (boolean: show enabled/disabled, undefined: hide)
      */
     invitations?: boolean
@@ -112,6 +146,8 @@ type ResourceSummaryTableProps = {
     members?: boolean
     /** Custom buttons for header or row cells */
     customActions?: CustomAction[]
+    /** Explanations for disabled actions, keyed by action name */
+    errors?: ActionErrors
   }
   /** Whether to show loading table skeleton */
   isLoading: boolean
@@ -146,9 +182,14 @@ type ResourceSummaryTableProps = {
 } & Pick<ReturnType<typeof usePagination>, 'pagination'>
 
 export type {
+  ActionError,
+  ActionErrors,
+  ActionName,
+  BooleanActionName,
   CustomTableData,
   NavigateCallbackProps,
   ResourceSummaryTableProps,
+  TableActionOperation,
   TableColumns,
   TableData,
 }
