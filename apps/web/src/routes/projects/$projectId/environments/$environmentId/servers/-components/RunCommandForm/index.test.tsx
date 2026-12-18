@@ -17,9 +17,9 @@ describe('RunCommandForm', () => {
     expect(screen.getByPlaceholderText('df -h')).toBeInTheDocument()
     expect(screen.getByText('Run a command on this server')).toBeInTheDocument()
     expect(screen.getByText('Run as User')).toBeInTheDocument()
-    expect(screen.getByText('Devopness')).toBeInTheDocument()
+    expect(screen.getByText('Devopness User')).toBeInTheDocument()
     expect(
-      screen.getByText('Root User (planned — not available yet)')
+      screen.getByLabelText(/Commands run as the Devopness OS user/)
     ).toBeInTheDocument()
     expect(screen.getByText('Comment (Optional)')).toBeInTheDocument()
     expect(

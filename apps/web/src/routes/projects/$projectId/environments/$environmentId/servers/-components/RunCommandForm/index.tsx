@@ -9,6 +9,7 @@ import {
   Radio,
   type StepperDataProps,
   TextArea,
+  Tooltip,
 } from '@devopness/ui-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitHandler } from 'react-hook-form'
@@ -49,8 +50,7 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
 
   const onSubmit: SubmitHandler<RunCommandFormData> = (data) => {
     setError(null)
-    // `run_as_user` is UI-only: root stays disabled here and the API decides
-    // the execution mode from the route.
+    // The execution user is fixed by the route, so the radio is display-only.
     run(
       serverId,
       {
@@ -73,29 +73,6 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
             subTitle="The command runs non-interactively as the devopness user. Its output is saved in the action log."
           />
 
-          <Controller
-            control={control}
-            name="run_as_user"
-            render={({ field }) => (
-              <Radio.Root
-                label="Run as User"
-                name={field.name}
-                value={field.value}
-                onChange={field.onChange}
-              >
-                <Radio.Item
-                  label="Devopness"
-                  value="devopness"
-                />
-                <Radio.Item
-                  label="Root User (planned — not available yet)"
-                  value="root"
-                  disabled
-                />
-              </Radio.Root>
-            )}
-          />
-
           <Label
             value="Command"
             helpValue={`Runs non-interactively as the devopness user. Use non-interactive flags; for interactive work, connect over SSH.`}
@@ -113,6 +90,28 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
               validate: (value) =>
                 value.trim().length > 0 || 'Enter a command to run',
             })}
+          />
+
+          <Controller
+            control={control}
+            name="run_as_user"
+            render={({ field }) => (
+              <Tooltip title="Commands run as the Devopness OS user. Root mode is planned for a later milestone.">
+                <div>
+                  <Radio.Root
+                    label="Run as User"
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                  >
+                    <Radio.Item
+                      label="Devopness User"
+                      value="devopness"
+                    />
+                  </Radio.Root>
+                </div>
+              </Tooltip>
+            )}
           />
 
           <Label
