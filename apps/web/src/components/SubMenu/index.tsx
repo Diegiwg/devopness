@@ -80,11 +80,21 @@ type SubmenuButton = {
   errors?: SubmenuButtonError
 }
 
+/**
+ * Primary action is `deploy` for most resources, but a server's primary
+ * operation is running a command. Keeping the label and operation in the
+ * button config avoids hardcoding a resource-specific path in the submenu.
+ */
+type PrimaryActionButton = SubmenuButton & {
+  label?: string
+  operation?: string
+}
+
 type ActionButtonsProps = {
-  deploy?: SubmenuButton
+  primaryAction?: PrimaryActionButton
   actions?: SubmenuButton & {
     /** Renders actions dropdown instead of button */
-    operations?: (Pick<DropdownOption, 'label'> & { name: string })[]
+    operations?: (Partial<DropdownOption> & { name: string })[]
   }
   add?: SubmenuButton & {
     resourceTypeHumanReadable: string
@@ -362,9 +372,10 @@ function ActionButtons({
       }}
     >
       <GenericSubmenuButton
-        label="deploy"
-        url={navigateUrl('deploy')}
-        {...navigateButtons.deploy}
+        label={navigateButtons.primaryAction?.label ?? 'deploy'}
+        url={navigateUrl(navigateButtons.primaryAction?.operation ?? 'deploy')}
+        enable={navigateButtons.primaryAction?.enable}
+        errors={navigateButtons.primaryAction?.errors}
         buttonType="Default"
       />
       <GenericSubmenuButton
@@ -739,7 +750,7 @@ function SubMenu({
 
   const isNavigateButtonsVisible = (deprecatedNavigateButtons?.length ?? 0) > 0
   const isActionsGroupVisible =
-    buttonGroupsProps.deploy?.enable || buttonGroupsProps.actions?.enable
+    buttonGroupsProps.primaryAction?.enable || buttonGroupsProps.actions?.enable
   const isCrudGroupVisible =
     buttonGroupsProps.edit?.enable ||
     buttonGroupsProps.remove?.enable ||

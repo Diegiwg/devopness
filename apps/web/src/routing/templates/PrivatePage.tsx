@@ -387,7 +387,7 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                 showHomeButton={!isDesktop}
                 navigateCrumbs={submenuNavigateCrumbs}
                 navigateButtons={currentBreadcrumb.meta.submenuButtons}
-                deploy={{
+                primaryAction={{
                   enable: isDefined(submenuButtons.deploy) ? true : undefined,
                   errors:
                     submenuButtons.deploy === false
@@ -395,15 +395,37 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                           message: `This ${lastSegmentResourceTypeHumanReadable} cannot be deployed`,
                         }
                       : undefined,
+                  ...(resourceTypePlural === 'servers' &&
+                  supportedOperations.some(
+                    ({ operation }) => operation === 'run_command'
+                  )
+                    ? {
+                        label: 'run command',
+                        url: `/projects/${projectId}/environments/${environmentId}/servers/${resourceId}/run-command`,
+                      }
+                    : {}),
                 }}
                 actions={{
                   enable: isDefined(submenuButtons.actions),
                   operations: isDefined(resourceId)
                     ? supportedOperations.map(
-                        ({ operation, operation_human_readable: label }) => ({
-                          label,
-                          name: operation?.replaceAll('_', '-') ?? '',
-                        })
+                        ({ operation, operation_human_readable: label }) => {
+                          const canRunOperation = isUserAllowedTo(
+                            `${resourceTypePlural ?? ''}:${operation ?? ''}`
+                          )
+
+                          return {
+                            label,
+                            name: operation?.replaceAll('_', '-') ?? '',
+                            ...(canRunOperation
+                              ? {}
+                              : {
+                                  isDisabled: true,
+                                  tooltip:
+                                    'You do not have permission to run this command',
+                                }),
+                          }
+                        }
                       )
                     : undefined,
                   errors:

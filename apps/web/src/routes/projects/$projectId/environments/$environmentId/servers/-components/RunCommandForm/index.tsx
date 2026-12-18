@@ -6,17 +6,19 @@ import {
   Input,
   Label,
   MultiStepForm,
+  Radio,
   type StepperDataProps,
   TextArea,
 } from '@devopness/ui-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitHandler } from 'react-hook-form'
-import { FormProvider, useForm } from 'react-hook-form'
+import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useRunCommandServer } from 'src/services/hooks/server'
 
 type RunCommandFormData = {
   command: string
   trigger_comment?: string
+  run_as_user: 'devopness' | 'root'
 }
 
 type RunCommandFormProps = {
@@ -32,9 +34,14 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
   )
   const formMethods = useForm<RunCommandFormData>({
     mode: 'onBlur',
-    defaultValues: { command: '', trigger_comment: '' },
+    defaultValues: {
+      command: '',
+      trigger_comment: '',
+      run_as_user: 'devopness',
+    },
   })
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -62,6 +69,29 @@ function RunCommandForm({ serverId, resourceDetailsUrl }: RunCommandFormProps) {
           <FormText
             title="Run a command on this server"
             subTitle="The command runs non-interactively as the devopness user. Its output is saved in the action log."
+          />
+
+          <Controller
+            control={control}
+            name="run_as_user"
+            render={({ field }) => (
+              <Radio.Root
+                label="Run as User"
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+              >
+                <Radio.Item
+                  label="Devopness"
+                  value="devopness"
+                />
+                <Radio.Item
+                  label="Root User (planned — not available yet)"
+                  value="root"
+                  disabled
+                />
+              </Radio.Root>
+            )}
           />
 
           <Label
