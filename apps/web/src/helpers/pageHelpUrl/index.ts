@@ -60,6 +60,7 @@ const SUPPORTED_OPERATIONS = [
   'configure',
   'pipeline-change-step-user',
   'rotate-key',
+  'run-command',
   'retry',
 ] as const
 
@@ -85,6 +86,7 @@ const OPERATIONS_ON_EXISTING_INSTANCE = [
   'configure',
   'pipeline-change-step-user',
   'rotate-key',
+  'run-command',
   'retry',
 ] as const satisfies MODEL_OPERATIONS[]
 

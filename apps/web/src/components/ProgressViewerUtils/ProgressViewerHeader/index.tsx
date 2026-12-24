@@ -12,6 +12,10 @@ import {
 } from 'src/constants/resourceTypes'
 import { getColor } from 'src/helpers/theme'
 import { useNotifications } from 'src/hooks/notification'
+import {
+  getMissingPermissionMessage,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import type { useAction } from 'src/services/hooks/action'
 import { formatDateTime } from 'src/utils/timeFormatters'
 import { isDefined, isObjectKeyValidator } from 'src/utils/typeGuards'
@@ -54,6 +58,25 @@ function ProgressViewerHeader({
 }: ProgressViewerHeaderProps) {
   const { triggerNotification, notifyResponseErrors } = useNotifications()
   const navigate = useNavigate()
+  const { isUserAllowedTo, isLoading: isLoadingPermissions } =
+    useUserPermissions({
+      environmentId: openedAction?.environment?.id,
+      projectId: openedAction?.project?.id,
+    })
+
+  // A retry queues a new Action, so it needs the operation permission the
+  // user has now, not the one that allowed the original Action.
+  const retryPermission =
+    isDefined(openedAction?.environment?.id) ||
+    isDefined(openedAction?.project?.id)
+      ? `${openedAction?.resource?.type}:${openedAction?.type}`
+      : undefined
+  const retryPermissionError =
+    retryPermission &&
+    !isLoadingPermissions &&
+    !isUserAllowedTo(retryPermission)
+      ? getMissingPermissionMessage(retryPermission)
+      : undefined
 
   const handleRetryAction = async () => {
     if (openedAction?.id && retryAction) {
@@ -114,15 +137,15 @@ function ProgressViewerHeader({
         ),
       },
       {
-        content: progressViewerHeader?.data?.commit.message,
-        link: progressViewerHeader?.data?.commit.url,
+        content: progressViewerHeader?.data?.commit?.message,
+        link: progressViewerHeader?.data?.commit?.url,
       },
     ],
     [
       progressViewerHeader.moduleName,
       progressViewerHeader.actionTypeHumanReadable,
-      progressViewerHeader?.data?.commit.message,
-      progressViewerHeader?.data?.commit.url,
+      progressViewerHeader?.data?.commit?.message,
+      progressViewerHeader?.data?.commit?.url,
     ]
   )
 
@@ -147,6 +170,7 @@ function ProgressViewerHeader({
       showModuleSubDescription={progressViewerHeader.showModuleSubDescription}
       retryOf={progressViewerHeader.retryOf}
       retryAction={progressViewerHeader.retryAction}
+      retryPermissionError={retryPermissionError}
     />
   )
 }

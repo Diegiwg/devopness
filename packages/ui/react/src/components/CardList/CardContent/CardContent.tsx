@@ -221,7 +221,11 @@ const AddResource = ({
           color: getColor('blue.950'),
         }}
       >{`No ${resourceTypeLabelPlural}`}</span>
-      <Tooltip title={userPermissionsErrorMessage ?? ''}>
+      <Tooltip
+        title={userPermissionsErrorMessage ?? ''}
+        enableTouch={isDisabled}
+        style={{ cursor: isDisabled ? 'not-allowed' : 'auto' }}
+      >
         <ConditionalWrapper
           condition={!isDisabled}
           wrapper={(children) => (
@@ -244,7 +248,6 @@ const AddResource = ({
           <Button
             buttonType="outlinedSecondary"
             color={getColor('purple.800')}
-            noPointerEvents={isDisabled}
             disabled={isDisabled}
             style={{
               alignItems: 'start',

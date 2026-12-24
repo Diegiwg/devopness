@@ -19,7 +19,7 @@ import SidebarBrandToggle from 'src/components/AppSidebar/SidebarBrandToggle'
 import { useHelpCenter } from 'src/components/HelpCenter'
 import { NotificationsPopover } from 'src/components/Notifications/NotificationsPopover'
 import Submenu from 'src/components/SubMenu'
-import { IGNORED_OPERATIONS_ACTIONS_MENU } from 'src/constants/action'
+import { getActionMenuOperations, getPrimaryAction } from 'src/constants/action'
 import {
   formatResourceTypePluralToHumanReadable,
   organizationOwnerOnlyResourceTypes,
@@ -42,7 +42,10 @@ import useIsOrganizationOwner from 'src/hooks/useIsOrganizationOwner'
 import { useIsProjectOwner } from 'src/hooks/useIsProjectOwner'
 import { useOrganizationContext } from 'src/hooks/useOrganizationContext'
 import type { Operation } from 'src/hooks/useUserPermissions'
-import { useUserPermissions } from 'src/hooks/useUserPermissions'
+import {
+  getMissingPermissionMessage,
+  useUserPermissions,
+} from 'src/hooks/useUserPermissions'
 import { shouldShowOrgSidebar } from 'src/routing/templates/isNonOrgRoute'
 import shouldHideSubmenuNavigateCrumbs from 'src/routing/templates/shouldHideSubmenuNavigateCrumbs'
 import { useActions } from 'src/services/hooks/actions'
@@ -120,13 +123,37 @@ function checkPermission({
       resourceTypePlural
   )
 
-  if (!isUserAllowedTo(`${resourceType}:${operation}`)) {
+  const permission = `${resourceType}:${operation}`
+
+  if (!isUserAllowedTo(permission)) {
     return {
-      message: 'Only users with required permissions can manage.',
+      message: getMissingPermissionMessage(permission),
     }
   }
 
   return undefined
+}
+
+function getOperationPermissionError({
+  resourceTypePlural,
+  operation,
+  isUserAllowedTo,
+}: {
+  resourceTypePlural: ReturnType<typeof getResourceTypePluralFromUrl>
+  operation: string | null | undefined
+  isUserAllowedTo: ReturnType<typeof useUserPermissions>['isUserAllowedTo']
+}): { message: string } | undefined {
+  if (!operation || resourceTypePlural === 'personal-access-tokens') {
+    return undefined
+  }
+
+  const resourceType = formatTextToSingular(resourceTypePlural ?? '')
+
+  const permission = `${resourceType}:${operation}`
+
+  return isUserAllowedTo(permission)
+    ? undefined
+    : { message: getMissingPermissionMessage(permission) }
 }
 
 function PrivatePage({ children }: PropsWithChildren) {
@@ -284,10 +311,21 @@ function PrivatePageContent({ children }: PropsWithChildren) {
   /**
    * List with all supported resource type operations
    */
-  const supportedOperations =
-    staticResourceTypeData?.supported_operations.filter(
-      ({ operation }) => !IGNORED_OPERATIONS_ACTIONS_MENU.includes(operation)
-    ) ?? []
+  const allSupportedOperations =
+    staticResourceTypeData?.supported_operations ?? []
+  const primaryOperation = getPrimaryAction(resourceTypePlural)
+  const primaryOperationData = isDefined(resourceId)
+    ? allSupportedOperations.find(
+        ({ operation }) => operation === primaryOperation
+      )
+    : undefined
+  // Detail pages have a primary button, so the dropdown must not repeat it.
+  // List pages have no primary button and offer every supported operation.
+  const menuOperations = getActionMenuOperations(
+    allSupportedOperations,
+    resourceTypePlural,
+    { excludePrimary: isDefined(resourceId) }
+  )
 
   const handleToggleHelpCenter = () => {
     if (!isOpened) open()
@@ -387,23 +425,45 @@ function PrivatePageContent({ children }: PropsWithChildren) {
                 showHomeButton={!isDesktop}
                 navigateCrumbs={submenuNavigateCrumbs}
                 navigateButtons={currentBreadcrumb.meta.submenuButtons}
-                deploy={{
-                  enable: isDefined(submenuButtons.deploy) ? true : undefined,
-                  errors:
-                    submenuButtons.deploy === false
-                      ? {
-                          message: `This ${lastSegmentResourceTypeHumanReadable} cannot be deployed`,
-                        }
-                      : undefined,
+                primaryAction={{
+                  enable: isDefined(primaryOperationData) ? true : undefined,
+                  errors: getOperationPermissionError({
+                    resourceTypePlural,
+                    operation: primaryOperation,
+                    isUserAllowedTo,
+                  }),
+                  ...(primaryOperationData
+                    ? {
+                        label:
+                          primaryOperationData.operation_human_readable ??
+                          primaryOperation?.replaceAll('_', '-') ??
+                          'deploy',
+                        operation: primaryOperation?.replaceAll('_', '-'),
+                      }
+                    : {}),
                 }}
                 actions={{
                   enable: isDefined(submenuButtons.actions),
                   operations: isDefined(resourceId)
-                    ? supportedOperations.map(
-                        ({ operation, operation_human_readable: label }) => ({
-                          label,
-                          name: operation?.replaceAll('_', '-') ?? '',
-                        })
+                    ? menuOperations.map(
+                        ({ operation, operation_human_readable: label }) => {
+                          const permissionError = getOperationPermissionError({
+                            resourceTypePlural,
+                            operation,
+                            isUserAllowedTo,
+                          })
+
+                          return {
+                            label,
+                            name: operation?.replaceAll('_', '-') ?? '',
+                            ...(permissionError
+                              ? {
+                                  isDisabled: true,
+                                  tooltip: permissionError.message,
+                                }
+                              : {}),
+                          }
+                        }
                       )
                     : undefined,
                   errors:

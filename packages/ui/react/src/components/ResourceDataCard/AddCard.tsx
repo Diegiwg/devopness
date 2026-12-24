@@ -28,7 +28,8 @@ const ResourceDataCardAdd = ({
 }: ResourceDataCardAddProps) => (
   <Tooltip
     title={disabledTooltip ?? ''}
-    disableHoverListener={!disabled || !disabledTooltip}
+    enableTouch={disabled}
+    style={{ cursor: disabled ? 'not-allowed' : 'auto' }}
   >
     <AddCardContainer
       onClick={disabled ? undefined : onClick}

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
 import { SdkModels } from '@devopness/sdk-js'
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import moment from 'moment'
 import { buildModuleSubDescription } from '@components/ProgressViewerUtils/ProgressViewerHeader'
 
@@ -185,6 +185,28 @@ describe('ProgressViewerHeader', () => {
 
       fireEvent.click(getByText('Retry'))
       expect(retryAction).toHaveBeenCalledTimes(1)
+    })
+
+    it('should disable Retry and explain the missing permission on hover', async () => {
+      const retryAction = jest.fn()
+      const retryPermissionError =
+        'You do not have the Server Run Command permission to run this operation.'
+      const { getByText } = render(
+        <ProgressViewerHeader
+          {...progressViewerHeaderProps}
+          status={SdkModels.ActionStatus.Failed}
+          retryAction={retryAction}
+          retryPermissionError={retryPermissionError}
+        />
+      )
+
+      expect(getByText('Retry').closest('button')).toBeDisabled()
+      fireEvent.mouseOver(getByText('Retry'))
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        retryPermissionError
+      )
+      fireEvent.click(getByText('Retry'))
+      expect(retryAction).not.toHaveBeenCalled()
     })
 
     it('should render the "Retry of" information when provided', () => {

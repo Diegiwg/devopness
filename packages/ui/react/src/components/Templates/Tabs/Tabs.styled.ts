@@ -42,6 +42,10 @@ const StyledTab = styled(MuiTab)`
     color: ${getColor('purple.800')};
     font-weight: 600;
   }
+
+  &.${tabClasses.disabled} {
+    cursor: not-allowed;
+  }
 `
 
 export { StyledTabs, StyledTab }

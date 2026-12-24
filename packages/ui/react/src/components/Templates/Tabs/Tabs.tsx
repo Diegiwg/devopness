@@ -1,3 +1,4 @@
+import { Tooltip } from 'src/components'
 import { StyledTabs, StyledTab } from './Tabs.styled'
 
 type TabsProps = {
@@ -7,7 +8,13 @@ type TabsProps = {
    * - When data has only one tab, Tabs selector becomes hidden
    * - When data is empty, this component returns null
    */
-  data: { label: string; component: React.ReactNode }[]
+  data: {
+    label: string
+    component: React.ReactNode
+    /** Disabled tabs stay visible but explain why they cannot be opened. */
+    isDisabled?: boolean
+    tooltip?: string
+  }[]
   currentTabIndex: number
   onTabClick?: (event: { index: number; label: string }) => void
 }
@@ -29,14 +36,24 @@ const Tabs = ({
         variant="scrollable"
         scrollButtons={false}
       >
-        {tabsData.map(({ label }, index) => (
-          <StyledTab
+        {tabsData.map(({ label, isDisabled, tooltip }, index) => (
+          <Tooltip
             key={label}
-            label={label}
-            onClick={() => {
-              onTabClick({ index, label })
-            }}
-          />
+            title={isDisabled ? (tooltip ?? '') : ''}
+            enableTouch={isDisabled}
+            style={{ cursor: isDisabled ? 'not-allowed' : 'auto' }}
+          >
+            <span>
+              <StyledTab
+                label={label}
+                disabled={isDisabled}
+                onClick={() => {
+                  if (isDisabled) return
+                  onTabClick({ index, label })
+                }}
+              />
+            </span>
+          </Tooltip>
         ))}
       </StyledTabs>
       {tabsData.at(currentTabIndex)?.component}

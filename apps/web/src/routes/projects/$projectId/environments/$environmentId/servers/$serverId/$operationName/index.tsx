@@ -2,6 +2,7 @@ import { createFileRoute, useParams } from '@tanstack/react-router'
 import { FormLoading } from '@devopness/ui-react'
 import { RunPipelineForm } from 'src/components/Pipelines/RunForm'
 import { parseParams } from 'src/constants/params'
+import { RunCommandForm } from '../../-components/RunCommandForm'
 import { useAuth } from 'src/services/clerk/auth'
 
 export const Route = createFileRoute(
@@ -16,6 +17,17 @@ export const Route = createFileRoute(
     if (!isLoaded) return <FormLoading />
 
     const resourceDetailsUrl = `/projects/${projectId}/environments/${environmentId}/servers/${serverId}`
+
+    if (operationName === 'run-command') {
+      return (
+        <RunCommandForm
+          serverId={Number(serverId)}
+          environmentId={environmentId}
+          projectId={projectId}
+          resourceDetailsUrl={resourceDetailsUrl}
+        />
+      )
+    }
 
     return (
       <RunPipelineForm
