@@ -97,6 +97,7 @@ function RunCommandForm({
       serverId,
       {
         command: data.command.trim(),
+        run_as_user: data.run_as_user?.value ?? 'devopness',
         trigger_comment: data.trigger_comment?.trim() || undefined,
       },
       undefined,

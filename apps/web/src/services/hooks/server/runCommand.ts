@@ -7,6 +7,7 @@ type apiMutateParameters = Parameters<
 
 type RunCommandPayload = {
   command: string
+  run_as_user: string
   trigger_comment?: string
 }
 
@@ -31,6 +32,8 @@ function useRunCommandServer() {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              // Laravel only returns JSON validation errors when the request accepts JSON.
+              Accept: 'application/json',
               // Mirror the SDK's auth choice so API-token sessions work here too.
               Authorization: `Bearer ${devopnessApi.apiToken ?? devopnessApi.accessToken}`,
             },
@@ -40,9 +43,13 @@ function useRunCommandServer() {
 
         if (!response.ok) {
           const body = await response.json().catch(() => ({}))
+          const validationDetails = body.errors
+            ? Object.values(body.errors).flat().join(' ')
+            : undefined
           throw {
             status: response.status,
-            message: body.message ?? 'Could not run the command',
+            message:
+              validationDetails || body.message || 'Could not run the command',
             ...body,
           }
         }
