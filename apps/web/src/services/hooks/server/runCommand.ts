@@ -47,10 +47,10 @@ function useRunCommandServer() {
             ? Object.values(body.errors).flat().join(' ')
             : undefined
           throw {
+            ...body,
             status: response.status,
             message:
               validationDetails || body.message || 'Could not run the command',
-            ...body,
           }
         }
 
